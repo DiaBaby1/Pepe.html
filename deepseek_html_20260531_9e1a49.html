@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Пепе Кликер — Android версия</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a472a 0%, #0e2a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Roboto', sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .game-container {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(46, 34, 21, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 68px;
+            padding: 20px 16px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+            border: 1px solid #b1d97e;
+        }
+
+        .stats-panel {
+            background: #fef7d2;
+            border-radius: 60px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: inset 0 0 0 2px #fff9e8, 0 6px 12px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: #2d2b1f;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: #ffefb9;
+            font-weight: bold;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: inset 0 1px 0 #5f533a, 0 2px 5px black;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .stat span:first-child {
+            font-size: 0.85rem;
+            background: #564b2e;
+            padding: 4px 10px;
+            border-radius: 30px;
+            letter-spacing: 1px;
+        }
+
+        .stat span:last-child {
+            font-family: monospace;
+            font-weight: 800;
+            font-size: 1.6rem;
+            text-shadow: 0 1px 0 #00000055;
+        }
+
+        .pepe-area {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0 20px;
+            cursor: pointer;
+        }
+
+        .pepe {
+            background: radial-gradient(circle at 40% 35%, #7fbb4a, #397d2c);
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9rem;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.4), inset 0 -8px 0 #1e631e, inset 0 2px 15px rgba(255,255,200,0.6);
+            transition: all 0.05s ease;
+            border: 3px solid #ffec80;
+        }
+
+        .click-effect {
+            transform: scale(0.94) !important;
+            filter: brightness(1.15) !important;
+        }
+
+        .upgrades-title {
+            color: #fff0b5;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 20px 0 10px 8px;
+            text-shadow: 1px 1px 0 #1e3a1a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upgrades-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .upgrade-card {
+            background: #2f2a1fcf;
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px 12px 20px;
+            border: 1px solid #c8e6a5;
+            transition: all 0.1s;
+            cursor: pointer;
+        }
+
+        .upgrade-card:active {
+            transform: scale(0.98);
+            background: #4a422bbf;
+        }
+
+        .upgrade-card.disabled {
+            opacity: 0.5;
+            filter: grayscale(0.2);
+            pointer-events: none;
+        }
+
+        .upgrade-info {
+            display: flex;
+            flex-direction: column;
+            flex: 2;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #ffffd0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upgrade-desc {
+            font-size: 0.7rem;
+            color: #dddbbc;
+        }
+
+        .upgrade-stats {
+            text-align: right;
+            min-width: 100px;
+        }
+
+        .upgrade-price {
+            background: #f2b73e;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #2b2a1a;
+            font-size: 1rem;
+            display: inline-block;
+            box-shadow: inset 0 1px 0 #ffea9e, 0 2px 4px black;
+        }
+
+        .upgrade-level {
+            font-size: 0.8rem;
+            color: #ffde9e;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .reset-btn {
+            background: #6b2e2e;
+            border: none;
+            font-size: 1.2rem;
+            padding: 12px 20px;
+            border-radius: 100px;
+            font-weight: bold;
+            color: #ffd5b5;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-family: inherit;
+            margin-top: 8px;
+            box-shadow: 0 4px 0 #3c1a1a;
+        }
+
+        .reset-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3c1a1a;
+        }
+
+        .click-counter-animation {
+            position: fixed;
+            pointer-events: none;
+            font-weight: bold;
+            font-size: 2rem;
+            color: gold;
+            text-shadow: 0 0 8px darkgreen, 2px 2px 0 #2b4a1a;
+            z-index: 1000;
+            animation: floatUp 0.7s ease-out forwards;
+            font-family: monospace;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0px) scale(0.7);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-90px) scale(1.3);
+            }
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #c3e0a2;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 500px) {
+            .pepe { width: 190px; height: 190px; font-size: 7rem; }
+            .stat span:last-child { font-size: 1.3rem; }
+            .upgrade-name { font-size: 1rem; }
+            .upgrade-price { font-size: 0.85rem; padding: 3px 12px; }
+            .stats-panel { padding: 10px 12px; }
+            .upgrade-card { padding: 8px 12px; }
+        }
+
+        @media (max-width: 380px) {
+            .pepe { width: 160px; height: 160px; font-size: 6rem; }
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2b2b1fe6;
+            color: #fff3bf;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            z-index: 999;
+            backdrop-filter: blur(10px);
+            pointer-events: none;
+            transition: opacity 0.2s;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="stats-panel">
+        <div class="stat">
+            <span>🐸 ЛИСТЬЯ</span>
+            <span id="scoreDisplay">0</span>
+        </div>
+        <div class="stat">
+            <span>⚡ ДОХОД</span>
+            <span id="clickPerSecDisplay">0</span>
+        </div>
+    </div>
+
+    <div class="pepe-area" id="pepeClickArea">
+        <div class="pepe" id="pepeDiv">
+            🐸
+        </div>
+    </div>
+
+    <div class="upgrades-title">
+        🌟 ЛАВКА УЛУЧШЕНИЙ 🌟
+    </div>
+    <div class="upgrades-grid" id="upgradesList"></div>
+
+    <button class="reset-btn" id="resetGameBtn">🔄 ПЕРЕРОЖДЕНИЕ ПЕПЕ 🔄</button>
+    <footer>🐸 Тыкай по лягушке — покупай апгрейды! Пассивный доход каждую секунду.</footer>
+</div>
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+    (function(){
+        // ---------- ВИБРАЦИЯ (опционально, безопасно) ----------
+        let vibrationSupported = false;
+        try {
+            if ('vibrate' in navigator && navigator.vibrate) {
+                vibrationSupported = true;
+            }
+        } catch(e) { vibrationSupported = false; }
+        
+        function doVibrate(pattern) {
+            if (vibrationSupported) {
+                try {
+                    navigator.vibrate(pattern);
+                } catch(e) {}
+            }
+        }
+        
+        function showToast(text, duration) {
+            const toast = document.getElementById('toastMsg');
+            if (!toast) return;
+            toast.innerText = text;
+            toast.style.opacity = '1';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, duration || 1200);
+        }
+        
+        // ---------- ИГРОВЫЕ ДАННЫЕ ----------
+        let leaves = 0;
+        let totalClicks = 0;
+        
+        const upgradesData = [
+            {
+                id: "tongue",
+                name: "👅 Длинный язык",
+                desc: "+1 лист за клик",
+                baseCost: 15,
+                costMultiplier: 1.45,
+                power: 1,
+                passiveIncomePerSec: 0,
+                level: 0
+            },
+            {
+                id: "lilypad",
+                name: "🪷 Волшебная кувшинка",
+                desc: "+2 листа/сек",
+                baseCost: 40,
+                costMultiplier: 1.6,
+                power: 0,
+                passiveIncomePerSec: 2,
+                level: 0
+            },
+            {
+                id: "bugnet",
+                name: "🦟 Робот-мухолов",
+                desc: "+5 за клик + 3/сек",
+                baseCost: 110,
+                costMultiplier: 1.7,
+                power: 5,
+                passiveIncomePerSec: 3,
+                level: 0
+            },
+            {
+                id: "pepearmy",
+                name: "🐸 Армия Пепе",
+                desc: "+12 за клик + 8/сек",
+                baseCost: 320,
+                costMultiplier: 1.8,
+                power: 12,
+                passiveIncomePerSec: 8,
+                level: 0
+            }
+        ];
+        
+        function getBonuses() {
+            let clickBonus = 1;
+            let passiveBonus = 0;
+            for (let u of upgradesData) {
+                clickBonus += u.power * u.level;
+                passiveBonus += u.passiveIncomePerSec * u.level;
+            }
+            return { clickBonus, passiveBonus };
+        }
+        
+        function getUpgradeCost(upgrade) {
+            return Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
+        }
+        
+        function saveGame() {
+            try {
+                const saveData = {
+                    leaves: leaves,
+                    totalClicks: totalClicks,
+                    upgrades: upgradesData.map(u => ({ level: u.level }))
+                };
+                localStorage.setItem("PepeAndroidClicker", JSON.stringify(saveData));
+            } catch(e) {}
+        }
+        
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem("PepeAndroidClicker");
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                leaves = (typeof data.leaves === 'number') ? data.leaves : 0;
+                totalClicks = (typeof data.totalClicks === 'number') ? data.totalClicks : 0;
+                if (data.upgrades && Array.isArray(data.upgrades)) {
+                    for (let i = 0; i < data.upgrades.length && i < upgradesData.length; i++) {
+                        if (data.upgrades[i] && typeof data.upgrades[i].level === 'number') {
+                            upgradesData[i].level = data.upgrades[i].level;
+                        }
+                    }
+                }
+                return true;
+            } catch(e) { return false; }
+        }
+        
+        function refreshUI() {
+            const scoreElem = document.getElementById("scoreDisplay");
+            if (scoreElem) scoreElem.innerText = Math.floor(leaves);
+            
+            const { clickBonus, passiveBonus } = getBonuses();
+            const incomeElem = document.getElementById("clickPerSecDisplay");
+            if (incomeElem) incomeElem.innerHTML = `${passiveBonus}/сек <span style="font-size:0.7rem;">+${clickBonus}/тык</span>`;
+            
+            const container = document.getElementById("upgradesList");
+            if (!container) return;
+            container.innerHTML = "";
+            
+            for (let i = 0; i < upgradesData.length; i++) {
+                const up = upgradesData[i];
+                const cost = getUpgradeCost(up);
+                const canAfford = leaves >= cost;
+                const card = document.createElement("div");
+                card.className = `upgrade-card ${!canAfford ? "disabled" : ""}`;
+                
+                card.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">${up.name}</div>
+                        <div class="upgrade-desc">${up.desc} | ур.${up.level}</div>
+                    </div>
+                    <div class="upgrade-stats">
+                        <div class="upgrade-price">🍃 ${cost}</div>
+                        <div class="upgrade-level">🔰 lvl ${up.level}</div>
+                    </div>
+                `;
+                
+                if (canAfford) {
+                    card.addEventListener("click", (function(idx) {
+                        return function() { purchaseUpgrade(idx); };
+                    })(i));
+                    card.addEventListener("touchstart", (function(idx) {
+                        return function(e) { 
+                            e.preventDefault();
+                            purchaseUpgrade(idx); 
+                        };
+                    })(i), { passive: false });
+                }
+                container.appendChild(card);
+            }
+        }
+        
+        function purchaseUpgrade(index) {
+            const upgrade = upgradesData[index];
+            const cost = getUpgradeCost(upgrade);
+            if (leaves >= cost) {
+                leaves -= cost;
+                upgrade.level += 1;
+                refreshUI();
+                saveGame();
+                doVibrate(15);
+                showToast(`🍃 Куплено: ${upgrade.name} (ур. ${upgrade.level})`, 800);
+            } else {
+                doVibrate(30);
+                showToast(`🍂 Не хватает! Нужно ${cost} листьев`, 700);
+                const cards = document.querySelectorAll(".upgrade-card");
+                if (cards[index]) {
+                    cards[index].style.transform = "scale(0.96)";
+                    setTimeout(() => { if(cards[index]) cards[index].style.transform = ""; }, 150);
+                }
+            }
+        }
+        
+        // ---------- КЛИК ПО ЛЯГУШКЕ ----------
+        function addClickEffect() {
+            const pepe = document.getElementById("pepeDiv");
+            if (!pepe) return;
+            pepe.classList.add("click-effect");
+            setTimeout(() => pepe.classList.remove("click-effect"), 100);
+        }
+        
+        function createFloatingNumber(clientX, clientY, value) {
+            let x = clientX;
+            let y = clientY;
+            if (!x || !y) {
+                const pepeRect = document.getElementById("pepeDiv").getBoundingClientRect();
+                x = pepeRect.left + pepeRect.width / 2;
+                y = pepeRect.top + pepeRect.height / 2;
+            }
+            const floatDiv = document.createElement("div");
+            floatDiv.className = "click-counter-animation";
+            floatDiv.innerText = `+${value} 🍃`;
+            floatDiv.style.left = `${x - 30}px`;
+            floatDiv.style.top = `${y - 30}px`;
+            document.body.appendChild(floatDiv);
+            setTimeout(() => floatDiv.remove(), 700);
+        }
+        
+        function handlePepeClick(event) {
+            let clientX = null, clientY = null;
+            if (event.touches && event.touches.length > 0) {
+                clientX = event.touches[0].clientX;
+                clientY = event.touches[0].clientY;
+                event.preventDefault();
+            } else if (event.clientX) {
+                clientX = event.clientX;
+                clientY = event.clientY;
+            }
+            
+            const { clickBonus } = getBonuses();
+            const gain = clickBonus;
+            leaves += gain;
+            totalClicks++;
+            
+            addClickEffect();
+            createFloatingNumber(clientX, clientY, gain);
+            doVibrate(10);
+            refreshUI();
+            saveGame();
+        }
+        
+        function attachClickEvents() {
+            const pepeArea = document.getElementById("pepeClickArea");
+            const pepeDiv = document.getElementById("pepeDiv");
+            
+            if (pepeArea) {
+                pepeArea.addEventListener("click", handlePepeClick);
+                pepeArea.addEventListener("touchstart", handlePepeClick, { passive: false });
+            }
+            if (pepeDiv) {
+                pepeDiv.addEventListener("click", function(e) { e.stopPropagation(); handlePepeClick(e); });
+                pepeDiv.addEventListener("touchstart", function(e) { e.stopPropagation(); handlePepeClick(e); }, { passive: false });
+            }
+        }
+        
+        // ---------- ПАССИВНЫЙ ДОХОД ----------
+        let passiveInterval = null;
+        function startPassiveIncome() {
+            if (passiveInterval) clearInterval(passiveInterval);
+            passiveInterval = setInterval(() => {
+                const { passiveBonus } = getBonuses();
+                if (passiveBonus > 0) {
+                    leaves += passiveBonus;
+                    refreshUI();
+                    saveGame();
+                    const scoreSpan = document.getElementById("scoreDisplay");
+                    if (scoreSpan) {
+                        scoreSpan.style.transform = "scale(1.08)";
+                        setTimeout(() => { if(scoreSpan) scoreSpan.style.transform = ""; }, 150);
+                    }
+                } else {
+                    refreshUI();
+                }
+            }, 1000);
+        }
+        
+        // ---------- СБРОС ----------
+        function resetGame() {
+            if (confirm("🐸 ПЕРЕРОДИТЬ ЛЯГУШОНКА ПЕПЕ? Все листья и улучшения будут утеряны!")) {
+                leaves = 0;
+                totalClicks = 0;
+                for (let up of upgradesData) up.level = 0;
+                refreshUI();
+                saveGame();
+                doVibrate(50);
+                showToast("🌱 Мир Пепе очищен! Начинай заново!", 1000);
+                const pepeDiv = document.getElementById("pepeDiv");
+                if (pepeDiv) {
+                    pepeDiv.style.filter = "brightness(1.2)";
+                    setTimeout(() => { if(pepeDiv) pepeDiv.style.filter = ""; }, 200);
+                }
+            } else {
+                doVibrate(20);
+            }
+        }
+        
+        // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+        function init() {
+            loadGame();
+            refreshUI();
+            startPassiveIncome();
+            attachClickEvents();
+            
+            const resetBtn = document.getElementById("resetGameBtn");
+            if (resetBtn) {
+                resetBtn.addEventListener("click", resetGame);
+                resetBtn.addEventListener("touchstart", function(e) { 
+                    e.preventDefault();
+                    resetGame(); 
+                }, { passive: false });
+            }
+            
+            if (vibrationSupported) {
+                showToast("📳 Вибрация готова! Жми на Пепе", 1500);
+            } else {
+                showToast("🐸 Тапай по лягушке! Поехали!", 1200);
+            }
+        }
+        
+        window.addEventListener("load", init);
+        window.addEventListener("beforeunload", function() {
+            saveGame();
+        });
+    })();
+</script>
+</body>
+</html>
